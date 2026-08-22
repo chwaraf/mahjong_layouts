@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Mahjong Layout Lab — 5 Slot Mode</title>
+<style>
+  :root{--ink:#27342f;--muted:#6f7c75;--paper:#f7f4ec;--card:#fffdf8;--line:#dcd6c9;--sage:#72917e;--sage2:#dce8dd;--gold:#d29e44;--shadow:0 10px 25px #39352a14}
+  *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 20% 0,#fffdf7,transparent 32rem),var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  header{padding:34px max(20px,calc((100vw - 1180px)/2));display:flex;justify-content:space-between;gap:20px;align-items:end;border-bottom:1px solid var(--line)}
+  h1{font:700 clamp(25px,4vw,42px)/1.05 Georgia,serif;margin:0 0 7px;letter-spacing:-.03em} header p{margin:0;color:var(--muted);max-width:630px}.badge{white-space:nowrap;color:#fff;background:var(--ink);padding:8px 11px;border-radius:99px;font-size:12px;font-weight:700}
+  main{max-width:1180px;margin:auto;padding:25px 20px 55px}.tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:22px}.tools span{font-size:13px;color:var(--muted);margin-right:3px}button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 13px;cursor:pointer;font:inherit;transition:.16s}button:hover,button.active{border-color:var(--sage);background:var(--sage2)}button:focus-visible{outline:3px solid #d29e4480;outline-offset:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:17px}.layout{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);transition:.18s}.layout:hover{transform:translateY(-3px);box-shadow:0 13px 30px #39352a20}.layout[hidden]{display:none}
+  .board-wrap{height:232px;display:grid;place-items:center;background:linear-gradient(145deg,#edf2eb,#d6e1d5);position:relative;overflow:hidden}.board-wrap:before{content:"";position:absolute;width:235px;height:235px;border:1px solid #ffffff80;border-radius:50%;transform:translate(-45%,60%)}
+  .board{width:202px;height:202px;position:relative;isolation:isolate}.tile{position:absolute;width:29px;height:36px;border-radius:5px;background:linear-gradient(135deg,#fffefa,#ece5d5);border:1px solid #b8ad99;box-shadow:2px 3px 0 #a69b8755,3px 5px 8px #4a493c35;display:grid;place-items:center;font:700 14px Georgia,serif;color:#426f61;user-select:none;transition:transform .16s,filter .16s}.tile:nth-child(3n){color:#b85f55}.tile:nth-child(4n){color:#507a9e}.tile:hover{transform:translateY(-3px);filter:brightness(1.04)}.tile[data-z="2"]{z-index:2;box-shadow:3px 5px 0 #a69b8770,5px 8px 10px #4a493c45}.tile[data-z="3"]{z-index:3;box-shadow:4px 7px 0 #a69b8770,6px 10px 12px #4a493c45}
+  .copy{padding:15px 16px 16px}.titleline{display:flex;align-items:center;justify-content:space-between;gap:8px}.copy h2{font:700 20px/1.1 Georgia,serif;margin:0}.tag{font-size:11px;font-weight:700;color:#4c6e5d;background:#e7f0e6;padding:4px 7px;border-radius:99px}.copy p{font-size:13px;color:var(--muted);margin:8px 0 12px;min-height:38px}.stats{display:flex;gap:7px;flex-wrap:wrap}.stat{font-size:11px;color:#59675f;padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .note{margin-top:30px;background:#fff9e9;border:1px solid #ead8ad;border-radius:14px;padding:15px 17px;color:#655a41}.note strong{color:#594820}.legend{font-size:12px;color:var(--muted);margin-left:auto}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:#fffdf6;border:1px solid #aaa18e;vertical-align:middle;margin:0 3px}.legend i+ i{box-shadow:2px 3px 0 #a69b8770;margin-left:7px}
+  @media(max-width:600px){header{align-items:start;flex-direction:column;padding-top:25px}.badge{margin-top:0}.board-wrap{height:218px}.legend{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.copy{padding:12px}.copy h2{font-size:17px}.copy p{font-size:12px;min-height:54px}.board{transform:scale(.9)}.stat{font-size:10px;padding:3px 5px}}
+</style>
+</head><body>
+<header><div><h1>Mahjong Layout Lab</h1><p>One hundred smartphone board concepts for experienced Mahjong Solitaire players. Every board uses deliberate blocking, layers, and meaningful release paths—no beginner filler.</p></div><div style="display:flex;align-items:center;gap:10px"><a href="mahjong-deal-lab.html" style="color:#426d5a;font-weight:700;text-decoration:none;border:1px solid #c9d7c9;border-radius:99px;padding:8px 11px;background:#edf4ec">Try 36-pair deal lab →</a><div class="badge">100 visual silhouettes · up to 6 layers</div></div></header>
+<main><div class="tools" role="toolbar" aria-label="Filter layouts"><span>Show:</span><button class="active" data-filter="all">All 100</button><button data-filter="medium">Thoughtful</button><button data-filter="advanced">Advanced</button><button data-filter="expert">Expert</button><span class="legend"><i></i> base&nbsp; <i></i> raised</span></div><section class="grid" id="gallery" aria-label="Layout gallery"></section><div class="note"><strong>Important:</strong> These are visual shape studies, not solved deals. They do not yet encode tile faces, free-side rules, or holding-bar ordering, so none—including Expert—can honestly be labelled solver-verified. A production generator should validate every seeded deal against the exact game rules before publishing it.  Advanced boards use 3–4 layers, while expert boards deliberately use 4–6 layers and 66–80 tiles; validate every seed with a solver and offer an optional undo or tactical hint rather than flattening the experience.</div></main>
+<script>
+const layouts=[
+ ['Garden Path','advanced','','S-shaped breathing space separates two friendly banks.',50,3,'path'],
+ ['Stepping Stones','advanced','','Six small islands make exposed moves feel obvious.',48,3,'islands'],
+ ['Courtyard','advanced','','A clean outer ring frames an open, calming center.',52,3,'courtyard'],
+ ['Four Seasons','advanced','','Four mini-puzzles meet at a small central bridge.',54,3,'seasons'],
+ ['Lotus Ripple','advanced','','Broken rings draw the eye gently toward the center.',54,3,'lotus'],
+ ['Bridge & River','advanced','','Two banks, one bridge, and a satisfying unlock moment.',52,3,'river'],
+ ['Open Fan','advanced','','A light arc with abundant edge tiles and clear lanes.',50,3,'fan'],
+ ['Lantern Festival','advanced','','Sparse ground tiles with tiny, readable raised lanterns.',52,3,'lantern'],
+ ['Meadow Gate','advanced','','A broad entrance leads toward a small center feature.',54,3,'gate'],
+ ['Little Village','advanced','','Compact house clusters around quiet open streets.',56,3,'village'],
+ ['Woven Basket','medium','', 'Alternating strips create a pleasing unweaving rhythm.',40,2,'woven'],
+ ['Quiet Spiral','medium','', 'A loose route inward, with gaps that prevent visual clutter.',38,2,'spiral'],
+ ['Constellation','medium','', 'Small groups create a distinct star-map silhouette.',35,2,'stars'],
+ ['Pebble Beach','medium','', 'Offset scattered rows feel organic yet remain easy to scan.',39,2,'pebbles'],
+ ['Butterfly','medium','', 'Balanced wings offer two approachable choices at once.',38,2,'butterfly'],
+ ['Tea House','medium','', 'A roofline, courtyard, and two raised roof tiles.',40,2,'teahouse'],
+ ['Terraced Hills','advanced','', 'Three low terraces reward players who plan the reveal order.',42,3,'terraces'],
+ ['Moon Bridge','advanced','', 'A crescent base supports a compact bridge at two heights.',60,4,'moon'],
+ ['Crossroads','advanced','', 'Four routes intersect around a carefully layered center.',62,4,'cross'],
+ ['Treasure Box','advanced','', 'A framed outer shell opens toward a raised center cache.',62,4,'box'],
+ ['Pagoda Steps','expert','', 'A broad foundation narrows through five carefully staged floors.',68,5,'terraces'],
+ ['Imperial Crown','expert','', 'A symmetrical crown with a tall, high-value central tower.',72,5,'courtyard'],
+ ['Dragon Spine','expert','', 'Offset vertebrae form a long layered route with side branches.',66,4,'path'],
+ ['Mountain Pass','expert','', 'Two tall ridges surround a tight pass that must be opened in order.',76,5,'river'],
+ ['Skyline','expert','', 'Uneven towers give confident players a readable but demanding cityscape.',70,6,'village'],
+ ['Temple Bell','expert','', 'A heavy outer frame and concentrated four-storey bell chamber.',74,4,'teahouse'],
+ ['Double Helix','expert','', 'Two interlocking offset spirals create a high-skill release puzzle.',72,5,'spiral'],
+ ['Great Wall','expert','', 'A winding wall uses frequent elevation changes rather than one tall lump.',78,4,'woven'],
+ ['Cascading Falls','expert','', 'Terraces spill diagonally from a raised source to a wide pool.',74,6,'fan'],
+ ['Fortress Gate','expert','', 'Four defensive towers surround an intricate layered gateway.',80,5,'box'],
+ ['Ocean Wave','medium','', 'A low rolling curve with two raised crests and open troughs.',48,2,'wave'],
+ ['Clover Court','medium','', 'Four rounded lobes meet at a compact, satisfying center.',50,2,'clover'],
+ ['Diamond Mine','medium','', 'A sharp diamond field with a small layered core.',52,2,'diamond'],
+ ['Sailing Junk','advanced','', 'A wide hull and stepped sails make an asymmetric reveal puzzle.',60,3,'ship'],
+ ['Crane Flight','advanced','', 'An offset wing span creates long tactical lanes and tight pivots.',62,3,'crane'],
+ ['Key to the Garden','advanced','', 'A ring, shaft, and teeth introduce several independent unlocks.',64,4,'key'],
+ ['Maze Terrace','advanced','', 'A broken maze wall rewards careful, deliberate clearing order.',66,4,'maze'],
+ ['Phoenix Rise','expert','', 'Wide wings rise into a five-layer body and crown.',82,5,'phoenix'],
+ ['Eightfold Star','expert','', 'Eight distinct arms funnel decisions toward a tall center.',84,5,'star8'],
+ ['Cloud Castle','expert','', 'Offset cloud banks support a compact six-storey keep.',86,6,'castle'],
+ ['Twin Pagodas','advanced','', 'Two distinct four-storey towers create a choose-your-front puzzle.',64,5,'tower2'],
+ ['Three Lanterns','expert','', 'Three tall, separated towers must be released in a smart sequence.',80,5,'tower3'],
+ ['Four Corner Towers','expert','', 'Four symmetric towers surround an open tactical courtyard.',88,5,'tower4'],
+ ['Four Pillars','expert','', 'Four six-storey pillars are connected by a low, exposed foundation.',104,6,'tower4'],
+ ['Twin Courtyards','advanced','', 'Two independent raised courts, each with its own local reveal route.',66,4,'hubs2'],
+ ['Three Peaks','advanced','', 'Three separated hills create local decisions before the routes meet.',72,4,'hubs3'],
+ ['Four Shrines','expert','', 'Four compact shrine stacks remain distinct—there is no single central summit.',84,5,'hubs4'],
+ ['Archipelago','advanced','', 'Three elevated islands sit far apart in a wide field of exposed tiles.',70,4,'hubs3'],
+ ['Paired Dragons','expert','', 'Two long, independent raised bodies make the board read left-to-right.',88,5,'hubs2'],
+ ['Six Pavilions','expert','', 'Six small local high points create a rich, non-central landscape.',96,5,'hubs6'],
+ ['Koi Pond','medium','', 'Two calm fish-like banks circle an intentionally open pond.',52,2,'lotus'],
+ ['Compass Rose','advanced','', 'Four cardinal arms give each local section its own exit route.',64,4,'cross'],
+ ['Maple Leaf','advanced','', 'Five lobes use staggered heights instead of a single peak.',68,4,'clover'],
+ ['Windmill','advanced','', 'Four swept blades meet briefly but clear as separate routes.',66,3,'star8'],
+ ['Sundial','advanced','', 'A low circular field and a long raised diagonal gnomon.',62,4,'diamond'],
+ ['Octopus Garden','expert','', 'Eight low arms feed six distinct raised decision areas.',90,5,'star8'],
+ ['Chrysanthemum','expert','', 'Layered petals surround several small, offset centers.',88,5,'clover'],
+ ['Stone Circle','expert','', 'A ring of raised stations holds the center open until late.',86,4,'lotus'],
+ ['Grand Arcade','expert','', 'Three long arches create parallel multi-layer clearance routes.',94,5,'maze'],
+ ['Rising Sun','expert','', 'A broad fan of rays carries multiple small high points.',92,5,'fan'],
+ ['Crescent Harbor','advanced','', 'Three stepped docks arc around a deliberately open inner bay.',64,4,'catalogue01'],
+ ['Orchid Trellis','advanced','', 'Diagonal stems support three separated raised blossoms.',66,4,'catalogue02'],
+ ['Northern Lights','expert','', 'Five offset bands create a shifting, non-central skyline.',84,5,'catalogue03'],
+ ['Chess Knight','advanced','', 'An L-shaped route uses two distinct local release fronts.',62,3,'catalogue04'],
+ ['Zen Gate','advanced','', 'Twin posts and a layered lintel produce a clean threshold puzzle.',64,4,'catalogue05'],
+ ['Cedar Grove','expert','', 'Five small groves rise at different heights across open ground.',86,5,'catalogue06'],
+ ['Waterwheel','advanced','', 'Four low spokes turn around a modest, offset axle.',66,4,'catalogue07'],
+ ['Snowflake','expert','', 'Six radial arms retain local centres rather than one high peak.',90,5,'catalogue08'],
+ ['Market Square','advanced','', 'Four stalls ring an open plaza, each with a short local stack.',68,4,'catalogue09'],
+ ['Seahorse','expert','', 'A curled spine and head form a long asymmetric clearing route.',88,5,'catalogue10'],
+ ['Paper Crane','advanced','', 'Angled wings and a central fold use shallow, staggered terraces.',66,4,'catalogue11'],
+ ['Bamboo Ladder','advanced','', 'Parallel rails with rungs offer multiple controlled access lines.',64,3,'catalogue12'],
+ ['Rose Window','expert','', 'Eight petal sections surround a layered but broken centre.',90,5,'catalogue13'],
+ ['Island Chain','advanced','', 'Four separated islands make each local clearing order meaningful.',70,4,'catalogue14'],
+ ['Moonflower','expert','', 'A ring of layered petals opens toward two asymmetric gaps.',88,5,'catalogue15'],
+ ['Railway Junction','advanced','', 'Three routes meet at an elevated crossing with side escapes.',68,4,'catalogue16'],
+ ['Folding Screen','advanced','', 'Alternating offset panels create a readable zig-zag skyline.',66,4,'catalogue17'],
+ ['Crown of Leaves','expert','', 'Five leaf tips rise independently above a broad base.',90,5,'catalogue18'],
+ ['Tiger Paw','expert','', 'Four compact pads and a tall central claw reward sequencing.',86,5,'catalogue19'],
+ ['Gateway of Clouds','expert','', 'Two low clouds and three high local towers form a wide landscape.',92,5,'catalogue20'],
+ ['Fisherman Net','advanced','', 'A loose lattice has holes, offsets, and several short stacks.',68,4,'catalogue21'],
+ ['Candle Quartet','expert','', 'Four uneven candle towers keep decision-making distributed.',88,6,'catalogue22'],
+ ['Comet Tail','advanced','', 'A dense head trails into a long descending route.',66,4,'catalogue23'],
+ ['Pearl Necklace','expert','', 'A curved chain of local high points makes a rhythmic board.',90,5,'catalogue24'],
+ ['Bonsai','advanced','', 'A compact trunk splits into three raised branches.',64,4,'catalogue25'],
+ ['Sunken Temple','expert','', 'A broken perimeter conceals several independent inner terraces.',92,5,'catalogue26'],
+ ['Butterfly Garden','advanced','', 'Four wing zones are linked by a narrow raised body.',68,4,'catalogue27'],
+ ['Kite String','advanced','', 'A diamond top and a staggered tail create a long release sequence.',64,4,'catalogue28'],
+ ['Temple Steps','expert','', 'Three broad, offset stair flights lead to no single summit.',90,5,'catalogue29'],
+ ['Dragonfly','expert','', 'Two layered wings balance a separated elongated body.',88,5,'catalogue30'],
+ ['Spiral Galaxy','expert','', 'Broken arms rotate around an intentionally off-centre core.',94,6,'catalogue31'],
+ ['Harbor Lanterns','advanced','', 'Six short local lantern stacks sit on a flat promenade.',70,4,'catalogue32'],
+ ['Cathedral Nave','expert','', 'Long aisles, side chapels, and three elevated decision points.',96,5,'catalogue33'],
+ ['Map Compass','advanced','', 'A broad four-way base rises at four distinct cardinal points.',68,4,'catalogue34'],
+ ['Autumn Branches','expert','', 'Five staggered branch tips create separate upper routes.',90,5,'catalogue35'],
+ ['Wave Breaker','advanced','', 'A broken, curved barrier has exposed gaps and low steps.',66,4,'catalogue36'],
+ ['Sapphire Ring','expert','', 'A raised, interrupted ring protects an open central field.',88,5,'catalogue37'],
+ ['Lantern Bridge','advanced','', 'Two local towers are joined by a thin elevated bridge.',68,4,'catalogue38'],
+ ['Mountain Village','expert','', 'Six small roofs build a layered, non-central terrain.',96,5,'catalogue39'],
+ ['Starfish Cove','expert','', 'Five arms and five local high points create broad choice.',92,5,'catalogue40']
+];
+const patterns={
+ wave:[[0,3],[1,2],[2,1],[3,1],[4,2],[5,3],[0,4],[1,4],[2,3],[3,3],[4,4],[5,4],[1,5],[2,5],[3,5],[4,5]],
+ clover:[[1,0],[2,0],[3,0],[4,0],[0,1],[1,1],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[0,4],[1,4],[4,4],[5,4],[1,5],[2,5],[3,5],[4,5]],
+ diamond:[[2,0],[3,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[1,4],[2,4],[3,4],[4,4],[2,5],[3,5]],
+ ship:[[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[1,5],[2,5],[3,5],[4,5],[2,0],[2,1],[3,1],[2,2],[3,2],[4,2]],
+ crane:[[0,1],[1,1],[2,1],[3,1],[4,1],[5,0],[3,2],[4,2],[5,2],[2,3],[3,3],[1,4],[2,4],[0,5],[1,5]],
+ key:[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2],[0,3],[1,3],[0,4],[1,4],[0,5],[1,5],[2,2],[3,2],[4,2],[5,2],[4,3],[5,3],[4,4]],
+ maze:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[3,1],[5,1],[0,2],[1,2],[2,2],[3,2],[5,2],[0,3],[3,3],[5,3],[0,4],[1,4],[3,4],[4,4],[5,4],[0,5],[1,5],[2,5],[3,5]],
+ phoenix:[[0,0],[5,0],[1,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[1,3],[2,3],[3,3],[4,3],[2,4],[3,4],[2,5],[3,5]],
+ star8:[[2,0],[3,0],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[2,4],[3,4],[2,5],[3,5]],
+ castle:[[0,0],[2,0],[3,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[5,2],[1,3],[2,3],[3,3],[4,3],[1,4],[2,4],[3,4],[4,4],[2,5],[3,5]],
+ path:[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[3,1],[4,1],[5,1],[0,2],[2,2],[3,2],[5,2],[0,3],[1,3],[2,3],[4,3],[5,3],[0,4],[2,4],[3,4],[5,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]],
+ islands:[[0,0],[1,0],[0,1],[1,1],[4,0],[5,0],[4,1],[5,1],[2,2],[3,2],[2,3],[3,3],[0,4],[1,4],[0,5],[1,5],[4,4],[5,4],[4,5],[5,5]],
+ courtyard:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[5,1],[0,2],[5,2],[0,3],[5,3],[0,4],[5,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]],
+ seasons:[[0,0],[1,0],[0,1],[1,1],[4,0],[5,0],[4,1],[5,1],[0,4],[1,4],[0,5],[1,5],[4,4],[5,4],[4,5],[5,5],[2,2],[3,2],[2,3],[3,3]],
+ lotus:[[2,0],[3,0],[1,1],[4,1],[0,2],[5,2],[0,3],[5,3],[1,4],[4,4],[2,5],[3,5],[2,1],[3,1],[1,2],[4,2],[1,3],[4,3],[2,4],[3,4]],
+ river:[[0,0],[1,0],[2,0],[4,0],[5,0],[0,1],[1,1],[2,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3],[0,4],[1,4],[2,4],[4,4],[5,4],[0,5],[1,5],[2,5],[4,5],[5,5]],
+ fan:[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[1,3],[2,3],[3,3],[4,3],[2,2],[3,2],[3,1]],
+ lantern:[[0,0],[2,0],[4,0],[1,1],[3,1],[5,1],[0,2],[2,2],[4,2],[1,3],[3,3],[5,3],[0,4],[2,4],[4,4],[1,5],[3,5],[5,5]],
+ gate:[[0,0],[5,0],[0,1],[5,1],[0,2],[1,2],[4,2],[5,2],[1,3],[2,3],[3,3],[4,3],[1,4],[2,4],[3,4],[4,4],[2,5],[3,5]],
+ village:[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[4,1],[5,1],[2,2],[3,2],[2,3],[3,3],[0,4],[1,4],[4,4],[5,4],[0,5],[1,5],[4,5],[5,5]],
+ woven:[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[1,2],[2,2],[4,2],[5,2],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[0,4],[1,4],[3,4],[4,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]],
+ spiral:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[5,1],[0,2],[5,2],[0,3],[5,3],[0,4],[5,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[1,1],[2,1],[3,1],[4,1],[1,2],[4,2],[1,3],[4,3],[1,4],[2,4],[3,4],[2,2],[3,2],[2,3]],
+ stars:[[2,0],[3,0],[0,1],[2,1],[3,1],[5,1],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[4,3],[5,3],[2,4],[3,4],[1,5],[4,5]],
+ pebbles:[[0,0],[2,0],[4,0],[1,1],[3,1],[5,1],[0,2],[2,2],[4,2],[1,3],[3,3],[5,3],[0,4],[2,4],[4,4],[1,5],[3,5],[5,5]],
+ butterfly:[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[0,4],[1,4],[4,4],[5,4],[0,5],[5,5]],
+ teahouse:[[1,0],[2,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[1,2],[2,2],[3,2],[4,2],[0,3],[5,3],[0,4],[1,4],[4,4],[5,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]],
+ terraces:[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[1,3],[2,3],[3,3],[4,3],[2,2],[3,2],[2,1],[3,1]],
+ moon:[[1,0],[2,0],[3,0],[4,0],[0,1],[1,1],[4,1],[5,1],[0,2],[5,2],[0,3],[5,3],[0,4],[1,4],[4,4],[5,4],[1,5],[2,5],[3,5],[4,5]],
+ cross:[[2,0],[3,0],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[2,4],[3,4],[2,5],[3,5]],
+ box:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[5,1],[0,2],[2,2],[3,2],[5,2],[0,3],[2,3],[3,3],[5,3],[0,4],[5,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]],
+ catalogue01:[[1,0],[2,0],[3,0],[4,0],[0,1],[1,1],[4,1],[5,1],[0,2],[5,2],[0,3],[5,3],[0,4],[1,4],[4,4],[5,4],[1,5],[2,5],[3,5],[4,5]],
+ catalogue02:[[5,0],[5,1],[5,3],[5,4],[4,0],[4,1],[4,2],[4,3],[4,4],[4,5],[3,1],[3,2],[3,4],[3,5],[2,0],[2,1],[2,2],[2,3],[2,4],[2,5],[1,0],[1,1],[1,3],[1,4],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5]],
+ catalogue03:[[5,1],[4,1],[3,1],[2,1],[1,1],[0,1],[5,0],[4,0],[3,0],[2,0],[1,0],[0,0],[4,2],[3,2],[2,2],[1,2],[3,3],[2,3],[2,4]],
+ catalogue04:[[0,5],[0,4],[1,5],[1,4],[2,5],[2,4],[3,5],[3,4],[4,5],[4,4],[5,5],[5,4],[2,3],[2,2],[2,1],[2,0],[3,1],[3,0],[4,1]],
+ catalogue05:[[0,0],[5,0],[0,1],[5,1],[0,2],[1,2],[4,2],[5,2],[1,3],[2,3],[3,3],[4,3],[1,4],[2,4],[3,4],[4,4],[2,5],[3,5]],
+ catalogue06:[[5,0],[5,2],[5,4],[4,1],[4,3],[4,5],[3,0],[3,2],[3,4],[2,1],[2,3],[2,5],[1,0],[1,2],[1,4],[0,1],[0,3],[0,5]],
+ catalogue07:[[3,5],[2,5],[3,4],[2,4],[5,3],[4,3],[3,3],[2,3],[1,3],[0,3],[5,2],[4,2],[3,2],[2,2],[1,2],[0,2],[3,1],[2,1],[3,0],[2,0]],
+ catalogue08:[[0,3],[0,2],[1,3],[1,2],[2,5],[2,4],[2,3],[2,2],[2,1],[2,0],[3,5],[3,4],[3,3],[3,2],[3,1],[3,0],[4,3],[4,2],[5,3],[5,2]],
+ catalogue09:[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[4,1],[5,1],[2,2],[3,2],[2,3],[3,3],[0,4],[1,4],[4,4],[5,4],[0,5],[1,5],[4,5],[5,5]],
+ catalogue10:[[5,0],[5,1],[5,2],[5,3],[5,4],[5,5],[4,0],[4,5],[3,0],[3,5],[2,0],[2,5],[1,0],[1,5],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[4,1],[4,2],[4,3],[4,4],[3,1],[3,4],[2,1],[2,4],[1,1],[1,2],[1,3],[3,2],[3,3],[2,2]],
+ catalogue11:[[5,4],[4,4],[3,4],[2,4],[1,4],[0,5],[2,3],[1,3],[0,3],[3,2],[2,2],[4,1],[3,1],[5,0],[4,0]],
+ catalogue12:[[0,5],[0,4],[0,2],[0,1],[1,5],[1,4],[1,3],[1,2],[1,1],[1,0],[2,4],[2,3],[2,1],[2,0],[3,5],[3,4],[3,3],[3,2],[3,1],[3,0],[4,5],[4,4],[4,2],[4,1],[5,5],[5,4],[5,3],[5,2],[5,1],[5,0]],
+ catalogue13:[[1,0],[2,0],[3,0],[4,0],[0,1],[1,1],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[0,4],[1,4],[4,4],[5,4],[1,5],[2,5],[3,5],[4,5]],
+ catalogue14:[[5,0],[5,1],[5,4],[5,5],[4,0],[4,1],[4,4],[4,5],[3,2],[3,3],[2,2],[2,3],[1,0],[1,1],[1,4],[1,5],[0,0],[0,1],[0,4],[0,5]],
+ catalogue15:[[3,5],[2,5],[4,4],[1,4],[5,3],[0,3],[5,2],[0,2],[4,1],[1,1],[3,0],[2,0],[3,4],[2,4],[4,3],[1,3],[4,2],[1,2],[3,1],[2,1]],
+ catalogue16:[[0,3],[0,2],[1,3],[1,2],[2,5],[2,4],[2,3],[2,2],[2,1],[2,0],[3,5],[3,4],[3,3],[3,2],[3,1],[3,0],[4,3],[4,2],[5,3],[5,2]],
+ catalogue17:[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[3,1],[4,1],[5,1],[0,2],[2,2],[3,2],[5,2],[0,3],[1,3],[2,3],[4,3],[5,3],[0,4],[2,4],[3,4],[5,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]],
+ catalogue18:[[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[2,1],[2,2],[2,3],[2,4],[3,2],[3,3],[4,3]],
+ catalogue19:[[5,5],[4,5],[1,5],[0,5],[5,4],[4,4],[1,4],[0,4],[3,3],[2,3],[3,2],[2,2],[5,1],[4,1],[1,1],[0,1],[5,0],[4,0],[1,0],[0,0]],
+ catalogue20:[[0,5],[0,4],[0,1],[0,0],[1,5],[1,4],[1,1],[1,0],[2,3],[2,2],[3,3],[3,2],[4,5],[4,4],[4,1],[4,0],[5,5],[5,4],[5,1],[5,0]],
+ catalogue21:[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[1,2],[2,2],[4,2],[5,2],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[0,4],[1,4],[3,4],[4,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]],
+ catalogue22:[[5,0],[5,1],[5,4],[5,5],[4,0],[4,1],[4,4],[4,5],[3,2],[3,3],[2,2],[2,3],[1,0],[1,1],[1,4],[1,5],[0,0],[0,1],[0,4],[0,5]],
+ catalogue23:[[5,1],[4,1],[3,1],[2,1],[1,1],[0,1],[5,0],[4,0],[3,0],[2,0],[1,0],[0,0],[4,2],[3,2],[2,2],[1,2],[3,3],[2,3],[2,4]],
+ catalogue24:[[0,5],[0,3],[0,1],[1,4],[1,2],[1,0],[2,5],[2,3],[2,1],[3,4],[3,2],[3,0],[4,5],[4,3],[4,1],[5,4],[5,2],[5,0]],
+ catalogue25:[[0,1],[1,1],[2,1],[3,1],[4,1],[5,0],[3,2],[4,2],[5,2],[2,3],[3,3],[1,4],[2,4],[0,5],[1,5]],
+ catalogue26:[[5,0],[5,1],[5,2],[5,3],[5,4],[5,5],[4,0],[4,5],[3,0],[3,2],[3,3],[3,5],[2,0],[2,2],[2,3],[2,5],[1,0],[1,5],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5]],
+ catalogue27:[[5,5],[4,5],[1,5],[0,5],[5,4],[4,4],[3,4],[2,4],[1,4],[0,4],[5,3],[4,3],[3,3],[2,3],[1,3],[0,3],[5,2],[4,2],[3,2],[2,2],[1,2],[0,2],[5,1],[4,1],[1,1],[0,1],[5,0],[0,0]],
+ catalogue28:[[0,3],[0,2],[1,4],[1,3],[1,2],[1,1],[2,5],[2,4],[2,3],[2,2],[2,1],[2,0],[3,5],[3,4],[3,3],[3,2],[3,1],[3,0],[4,4],[4,3],[4,2],[4,1],[5,3],[5,2]],
+ catalogue29:[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[1,3],[2,3],[3,3],[4,3],[2,2],[3,2],[2,1],[3,1]],
+ catalogue30:[[5,0],[5,1],[5,4],[5,5],[4,0],[4,1],[4,2],[4,3],[4,4],[4,5],[3,0],[3,1],[3,2],[3,3],[3,4],[3,5],[2,0],[2,1],[2,2],[2,3],[2,4],[2,5],[1,0],[1,1],[1,4],[1,5],[0,0],[0,5]],
+ catalogue31:[[5,5],[4,5],[3,5],[2,5],[1,5],[0,5],[5,4],[0,4],[5,3],[0,3],[5,2],[0,2],[5,1],[0,1],[5,0],[4,0],[3,0],[2,0],[1,0],[0,0],[4,4],[3,4],[2,4],[1,4],[4,3],[1,3],[4,2],[1,2],[4,1],[3,1],[2,1],[3,3],[2,3],[3,2]],
+ catalogue32:[[0,5],[0,3],[0,1],[1,4],[1,2],[1,0],[2,5],[2,3],[2,1],[3,4],[3,2],[3,0],[4,5],[4,3],[4,1],[5,4],[5,2],[5,0]],
+ catalogue33:[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[4,1],[5,1],[2,2],[3,2],[2,3],[3,3],[0,4],[1,4],[4,4],[5,4],[0,5],[1,5],[4,5],[5,5]],
+ catalogue34:[[5,2],[5,3],[4,2],[4,3],[3,0],[3,1],[3,2],[3,3],[3,4],[3,5],[2,0],[2,1],[2,2],[2,3],[2,4],[2,5],[1,2],[1,3],[0,2],[0,3]],
+ catalogue35:[[5,5],[3,5],[1,5],[4,4],[2,4],[0,4],[5,3],[3,3],[1,3],[4,2],[2,2],[0,2],[5,1],[3,1],[1,1],[4,0],[2,0],[0,0]],
+ catalogue36:[[3,5],[2,4],[1,3],[1,2],[2,1],[3,0],[4,5],[4,4],[3,3],[3,2],[4,1],[4,0],[5,4],[5,3],[5,2],[5,1]],
+ catalogue37:[[2,0],[3,0],[1,1],[4,1],[0,2],[5,2],[0,3],[5,3],[1,4],[4,4],[2,5],[3,5],[2,1],[3,1],[1,2],[4,2],[1,3],[4,3],[2,4],[3,4]],
+ catalogue38:[[5,0],[5,1],[5,2],[5,3],[5,4],[5,5],[4,0],[4,5],[3,0],[3,5],[2,0],[2,5],[1,0],[1,5],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5]],
+ catalogue39:[[5,5],[3,5],[1,5],[4,4],[2,4],[0,4],[5,3],[3,3],[1,3],[4,2],[2,2],[0,2],[5,1],[3,1],[1,1],[4,0],[2,0],[0,0]],
+ catalogue40:[[0,3],[0,2],[1,3],[1,2],[2,5],[2,4],[2,3],[2,2],[2,1],[2,0],[3,5],[3,4],[3,3],[3,2],[3,1],[3,0],[4,3],[4,2],[5,3],[5,2]],
+
+};
+function makeTiles(key,count,layers){
+ let p=patterns[key]||patterns.courtyard,out='',chars=['萬','○','竹','東','南','中','發'];
+ const put=(q,z,i,local=false)=>{let pull=local?0:(z-1)*.13,x=q[0]*31+(q[1]%2?2:0)+(93-q[0]*31)*pull+(z-1)*1.5,y=q[1]*31-(z-1)*6+(93-q[1]*31)*pull;out+=`<div class="tile" data-z="${z}" style="z-index:${z};left:${x}px;top:${y}px" aria-label="mahjong tile, layer ${z}">${chars[i%chars.length]}</div>`};
+ if(/^(tower|hubs)[2346]$/.test(key)){
+  let n=+key.match(/(\d)$/)[1], centers=n===2?[[1.15,2.5],[4.5,2.5]]:n===3?[[1,1.2],[4.8,1.2],[2.9,4.6]]:n===4?[[1,1],[4.8,1],[1,4.7],[4.8,4.7]]:[[.8,1],[3,1],[5.1,1],[.8,4.5],[3,4.5],[5.1,4.5]], base=patterns.islands;
+  for(let i=0;i<Math.min(24,count);i++)put(base[i%base.length],1,i,true);let k=24;
+  for(let z=2;z<=layers&&k<count;z++)for(let t=0;t<n&&k<count;t++)for(let d of [[-.35,-.35],[.35,-.35],[-.35,.35],[.35,.35]]){if(k>=count)break;put([centers[t][0]+d[0],centers[t][1]+d[1]],z,k,true)} return out
+ }
+ let base=Math.min(p.length,Math.ceil(count/layers));for(let i=0;i<count;i++){let z=Math.min(layers,1+Math.floor(i/base)),q=p[i%base]||p[i%p.length];put(q,z,i)}return out
+}
+const gallery=document.querySelector('#gallery');gallery.innerHTML=layouts.map((l,i)=>`<article class="layout" data-level="${l[1]}" data-short="${l[2]?'yes':''}"><div class="board-wrap"><div class="board">${makeTiles(l[6],l[4],l[5])}</div></div><div class="copy"><div class="titleline"><h2>${String(i+1).padStart(2,'0')}. ${l[0]}</h2><span class="tag">${l[1]==='medium'?'thoughtful':l[1]==='advanced'?'advanced':'expert'}</span></div><p>${l[3]}</p><div class="stats"><span class="stat">~${l[4]} tiles</span><span class="stat">${l[5]} layer${l[5]>1?'s':''}</span>${/^tower/.test(l[6])?`<span class="stat">${l[6].match(/(\d)$/)[1]} towers</span>`:/^hubs/.test(l[6])?`<span class="stat">${l[6].match(/(\d)$/)[1]} local centers</span>`:''}<span class="stat">5-slot friendly</span></div></div></article>`).join('');
+document.querySelectorAll('button[data-filter]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');let f=b.dataset.filter;document.querySelectorAll('.layout').forEach(c=>c.hidden=!(f==='all'||c.dataset.level===f||(f==='short'&&c.dataset.short==='yes')))}));
+</script></body></html>
